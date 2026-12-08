@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 	"github.com/trisacrypto/daybreak/pkg/config"
+	"go.rtnl.ai/confire"
 	"go.rtnl.ai/confire/contest"
 	"go.rtnl.ai/x/rlog"
 )
@@ -37,6 +38,8 @@ var testEnv = contest.Env{
 	"GOOGLE_CLIENT_SECRET":          "google-client-secret",
 	"DAYBREAK_AUTH_ALLOWED_DOMAINS": "travelrule.io,rotational.io",
 	"DAYBREAK_AUTH_SESSION_KEY":     "ZYAPVCp/BMoFvrJL+fEmDpmWevm318AHuP1bXC3Ml34=",
+	"ENDEAVOR_CLIENT_ID":            "endeavor-client-id",
+	"ENDEAVOR_CLIENT_SECRET":        "endeavor-client-secret",
 }
 
 // This config should always pass validation and should match the testEnv.
@@ -63,6 +66,10 @@ var validConfig = config.Config{
 		Serve: false,
 		Root:  "../web/static",
 		URL:   "https://example.com/static",
+	},
+	Endeavor: config.EndeavorConfig{
+		ClientID:     "endeavor-client-id",
+		ClientSecret: "endeavor-client-secret",
 	},
 }
 
@@ -91,4 +98,71 @@ func TestDefaultConfig(t *testing.T) {
 	conf, err := config.New()
 	require.NoError(t, err, "could not process config from environment")
 	require.NotEmpty(t, conf, "processed config should not be empty")
+	require.False(t, conf.Endeavor.Enabled(), "endeavor should be disabled by default")
+}
+
+func TestEndeavorConfig(t *testing.T) {
+	t.Run("Enabled", func(t *testing.T) {
+		conf := validConfig.Endeavor
+		require.True(t, conf.Enabled(), "endeavor should be enabled when client id and secret are set")
+		require.NoError(t, conf.Validate(), "expected an enabled endeavor config to be valid")
+	})
+
+	t.Run("Disabled", func(t *testing.T) {
+		conf := config.EndeavorConfig{}
+		require.False(t, conf.Enabled(), "endeavor should be disabled when client id and secret are empty")
+		require.NoError(t, conf.Validate(), "expected a disabled endeavor config to be valid")
+	})
+
+	t.Run("Partial", func(t *testing.T) {
+		tests := []struct {
+			conf config.EndeavorConfig
+			env  string
+			errs string
+		}{
+			{
+				config.EndeavorConfig{ClientID: "endeavor-client-id"},
+				"ENDEAVOR_CLIENT_SECRET",
+				"invalid configuration: endeavor.clientSecret is required but not set",
+			},
+			{
+				config.EndeavorConfig{ClientSecret: "endeavor-client-secret"},
+				"ENDEAVOR_CLIENT_ID",
+				"invalid configuration: endeavor.clientID is required but not set",
+			},
+		}
+
+		for i, tc := range tests {
+			require.False(t, tc.conf.Enabled(), "endeavor should be disabled without both client id and secret in test case %d", i)
+
+			err := tc.conf.Validate()
+			require.EqualError(t, err, tc.errs, "expected a partial endeavor config to be invalid in test case %d", i)
+			require.True(t, confire.IsInvalidConfig(err), "expected a confire invalid config error in test case %d", i)
+
+			// A partial endeavor config should also fail when processed from the
+			// environment. NOTE: confire calls Validate twice on nested configs with
+			// a value receiver, so the error is repeated and not compared for equality.
+			cleanup := testEnv.Set()
+			unset := testEnv.Clear(tc.env)
+			_, err = config.New()
+			unset()
+			cleanup()
+
+			require.ErrorContains(t, err, tc.errs, "expected config processing to fail without %s", tc.env)
+		}
+	})
+
+	t.Run("Optional", func(t *testing.T) {
+		// The endeavor credentials are not required to process a valid config.
+		t.Cleanup(testEnv.Set())
+		t.Cleanup(testEnv.Clear("ENDEAVOR_CLIENT_ID", "ENDEAVOR_CLIENT_SECRET"))
+
+		expected := validConfig
+		expected.Endeavor = config.EndeavorConfig{}
+
+		conf, err := config.New()
+		require.NoError(t, err, "could not process config without endeavor credentials")
+		require.Equal(t, expected, *conf, "expected the endeavor config to be empty")
+		require.False(t, conf.Endeavor.Enabled(), "endeavor should be disabled without credentials")
+	})
 }

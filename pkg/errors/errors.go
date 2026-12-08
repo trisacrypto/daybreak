@@ -33,6 +33,10 @@ var (
 	ErrUnknown        = errors.New("an unknown error occurred")
 	ErrNoDatabase     = errors.New("database not initialized")
 	ErrNotImplemented = errors.New("this operation is not implemented")
+
+	// Endeavor errors
+	ErrMissingCredentials = errors.New("missing Endeavor API credentials")
+	ErrEndeavorAuth       = errors.New("failed to authenticate with Endeavor API")
 )
 
 // In is a helper function to check if an error is in a list of errors.

@@ -35,6 +35,7 @@ type Config struct {
 	ShutdownTimeout   time.Duration     `split_words:"true" default:"180s" desc:"the maximum duration for shutting down the server"`
 	Auth              AuthConfig
 	Static            StaticConfig
+	Endeavor          EndeavorConfig
 }
 
 // New creates a new Config instance and loads the configuration from the environment,

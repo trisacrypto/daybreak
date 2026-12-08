@@ -18,6 +18,8 @@ import (
 	"github.com/trisacrypto/daybreak/pkg"
 	"github.com/trisacrypto/daybreak/pkg/config"
 	"github.com/trisacrypto/daybreak/pkg/db"
+	"github.com/trisacrypto/daybreak/pkg/endeavor"
+	"github.com/trisacrypto/daybreak/pkg/web/scene"
 	"go.opentelemetry.io/otel"
 	"go.rtnl.ai/x/probez"
 	"go.rtnl.ai/x/rlog"
@@ -35,6 +37,7 @@ type Server struct {
 	auth    *oauth2.Config
 	errc    chan error
 	router  *gin.Engine
+	agent   *endeavor.Client
 	started time.Time
 }
 
@@ -79,6 +82,13 @@ func New() (s *Server, err error) {
 
 		// Create the OAuth2 configuration
 		s.auth = s.conf.OAuth2()
+
+		// Create the Endeavor client
+		if s.conf.Endeavor.Enabled() {
+			if s.agent, err = endeavor.New(s.conf.Endeavor.ClientID, s.conf.Endeavor.ClientSecret); err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	// Create a new router
@@ -120,6 +130,9 @@ func (s *Server) Serve() (err error) {
 		<-quit
 		s.errc <- s.Shutdown()
 	}()
+
+	// Configure the Scene for the UI
+	scene.Configure()
 
 	// After rlog.Fatal, run graceful shutdown then exit.
 	// NOTE: this is done after the server is fully initialized.
