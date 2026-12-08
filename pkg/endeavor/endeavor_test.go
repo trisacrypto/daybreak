@@ -2,6 +2,7 @@ package endeavor
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"testing"
 	"time"
@@ -10,7 +11,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestEndeavor(t *testing.T) {
+// These tests are run against the live Endeavor API and are only run if the
+// ENDEAVOR_CLIENT_ID and ENDEAVOR_CLIENT_SECRET environment variables are set, which
+// will only happen if the tests are run locally (and never in CI).
+func TestLiveEndeavor(t *testing.T) {
 	// Load environment variables from .env file
 	_ = godotenv.Load()
 
@@ -21,7 +25,9 @@ func TestEndeavor(t *testing.T) {
 		t.Skip("ENDEAVOR_CLIENT_ID and ENDEAVOR_CLIENT_SECRET must be set")
 	}
 
-	client := New(clientID, clientSecret)
+	client, err := New(clientID, clientSecret)
+	require.NoError(t, err)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -34,7 +40,7 @@ func TestEndeavor(t *testing.T) {
 
 		out, err := client.LEILookup(ctx, in)
 		require.NoError(t, err)
-		require.Equal(t, "foo", out)
+		fmt.Printf("LEI Lookup:\n\n%+v\n\n", out)
 	})
 
 	t.Run("ResolveCounterparty", func(t *testing.T) {
@@ -56,6 +62,6 @@ func TestEndeavor(t *testing.T) {
 		}
 		out, err := client.ResolveCounterparty(ctx, info)
 		require.NoError(t, err)
-		require.Equal(t, "foo", out)
+		fmt.Printf("Resolve Counterparty:\n\n%+v\n\n", out)
 	})
 }

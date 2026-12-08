@@ -41,13 +41,23 @@ type Client struct {
 	lastAuth time.Time
 }
 
-func New(clientID, clientSecret string) *Client {
-	return &Client{
+func New(clientID, clientSecret string) (_ *Client, err error) {
+	if clientID == "" || clientSecret == "" {
+		return nil, errors.ErrMissingCredentials
+	}
+
+	client := &Client{
 		Client: &http.Client{
 			Timeout: 90 * time.Second,
 		},
 		creds: &Creds{ClientID: clientID, ClientSecret: clientSecret},
 	}
+
+	if err = client.authenticate(context.Background()); err != nil {
+		return nil, errors.Join(err, errors.ErrEndeavorAuth)
+	}
+
+	return client, nil
 }
 
 type Input struct {
@@ -60,47 +70,6 @@ type Output struct {
 	MimeType string         `json:"mime_type"`
 	Started  time.Time      `json:"started"`
 	Finished time.Time      `json:"finished"`
-}
-
-type LEILookupRequest struct {
-	Name    string `json:"name"`
-	Website string `json:"website"`
-	Country string `json:"country"`
-}
-
-func (c *Client) LEILookup(ctx context.Context, in *LEILookupRequest) (out *Output, err error) {
-	var req *http.Request
-	if req, err = c.NewRequest(ctx, http.MethodPost, leiLookupPath, &Input{Context: in}); err != nil {
-		return nil, err
-	}
-
-	out = &Output{}
-	if _, err = c.Do(req, &out, true); err != nil {
-		return nil, err
-	}
-
-	// Convert the output to the correct type.
-	data := make(map[string]any)
-	if err = json.Unmarshal([]byte(out.Output.(string)), &data); err != nil {
-		return nil, fmt.Errorf("could not unmarshal output: %s", err)
-	}
-	out.Output = data
-
-	return out, nil
-}
-
-func (c *Client) ResolveCounterparty(ctx context.Context, info map[string]any) (out *Output, err error) {
-	var req *http.Request
-	if req, err = c.NewRequest(ctx, http.MethodPost, resolveCounterpartyPath, &Input{Context: info}); err != nil {
-		return nil, err
-	}
-
-	out = &Output{}
-	if _, err = c.Do(req, &out, true); err != nil {
-		return nil, err
-	}
-
-	return out, nil
 }
 
 func (c *Client) NewRequest(ctx context.Context, method, path string, data any) (req *http.Request, err error) {
@@ -187,8 +156,7 @@ func (c *Client) authenticate(ctx context.Context) (err error) {
 		return errors.ErrMissingCredentials
 	}
 
-	var body io.ReadWriter
-	body = &bytes.Buffer{}
+	body := &bytes.Buffer{}
 	if err = json.NewEncoder(body).Encode(c.creds); err != nil {
 		return err
 	}

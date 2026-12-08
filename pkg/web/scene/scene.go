@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/trisacrypto/daybreak/pkg"
 	"github.com/trisacrypto/daybreak/pkg/api/v1"
+	"github.com/trisacrypto/daybreak/pkg/config"
 )
 
 var (
@@ -16,6 +17,7 @@ var (
 	revision     = pkg.GitVersion
 	buildDate    = pkg.BuildDate
 	logoutURL    = "#"
+	endeavor     = false
 )
 
 // Keys for default Scene context items
@@ -29,6 +31,7 @@ const (
 	APIData      = "APIData"
 	Path         = "Path"
 	LogoutURL    = "LogoutURL"
+	Endeavor     = "Endeavor"
 )
 
 type Scene map[string]any
@@ -41,6 +44,7 @@ func New(c *gin.Context) Scene {
 			Revision:     revision,
 			BuildDate:    buildDate,
 			LogoutURL:    logoutURL,
+			Endeavor:     endeavor,
 		}
 	}
 
@@ -143,4 +147,18 @@ func (s Scene) LicenseCredentials() *api.LicenseCredentials {
 		}
 	}
 	return nil
+}
+
+//============================================================================
+// Configure the Scene
+//============================================================================
+
+func Configure() {
+	conf, err := config.Get()
+	if err != nil {
+		return
+	}
+
+	// Add the Endeavor flag to the Scene
+	endeavor = conf.Endeavor.Enabled()
 }
