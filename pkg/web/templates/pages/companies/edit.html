@@ -20,6 +20,30 @@
       </div>
     </div>
   </div>
+  {{- if $.Endeavor }}
+  <div id="leiLookupModal" class="modal fade" tabindex="-1" aria-labelledby="leiLookupModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title" id="leiLookupModalTitle">Lookup LEI</h4>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="leiLookupResults" hx-trigger="lei-lookup" hx-swap="innerHTML">
+            <div class="d-flex justify-content-center my-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{- end }}
   {{ end }}
 {{- end }}
 
@@ -79,7 +103,17 @@
               <small class="form-text text-body-secondary">
                 The optional Legal Entity Identifier of the company.
               </small>
+              {{- if $.Endeavor }}
+              <div class="input-group">
+                <input type="text" class="form-control" id="lei" name="lei" value="{{ .LEI }}" placeholder="GSAT00N4Q1AKFAMMDK61" maxlength="20">
+                <button type="button" class="btn btn-outline-secondary" id="leiLookupBtn" title="Lookup LEI" aria-label="Lookup LEI"
+                  data-bs-toggle="modal" data-bs-target="#leiLookupModal" data-company-id="{{ .ID }}">
+                  <i class="fe fe-codesandbox"></i>
+                </button>
+              </div>
+              {{- else }}
               <input type="text" class="form-control" id="lei" name="lei" value="{{ .LEI }}" placeholder="GSAT00N4Q1AKFAMMDK61" maxlength="20">
+              {{- end }}
               <div class="invalid-feedback"></div>
             </div>
           </div>

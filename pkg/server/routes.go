@@ -121,6 +121,9 @@ func (s *Server) setupRoutes() (err error) {
 		v1a.GET("/companies/:id/contacts", auth.EnvoyUser, Wrap("api.companies.contacts.list", s.ListCompanyContacts))
 		v1a.POST("/companies/:id/contacts", auth.DaybreakContributor, Wrap("api.companies.contacts.create", s.CreateCompanyContact))
 
+		// HTMX only Company Agent Actions
+		v1a.GET("/companies/:id/lei-lookup", htmx.Only, auth.DaybreakEditor, Wrap("api.companies.lei_lookup", s.CompanyLEILookup))
+
 		// Contacts Resource
 		v1a.GET("/contacts", auth.EnvoyUser, Wrap("api.contacts.list", s.ListContacts))
 		v1a.POST("/contacts", auth.DaybreakEditor, Wrap("api.contacts.create", s.CreateContact))
