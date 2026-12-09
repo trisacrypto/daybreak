@@ -1,6 +1,10 @@
 {{ template "page.html" . }}
 {{- define "title" }}Resolve Company | Daybreak{{ end }}
 
+{{- define "appstyle" }}
+<link rel="stylesheet" href="/static/css/agent-loader.css" />
+{{- end }}
+
 {{- define "page-content" }}
 {{- with .Company }}
 <div class="header mt-md-5">
@@ -22,11 +26,7 @@
       hx-target="this"
       hx-swap="innerHTML"
     >
-      <div class="d-flex justify-content-center my-5">
-        <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">Loading...</span>
-        </div>
-      </div>
+      {{ template "agentLoader" . }}
     </section>
   </div>
 </div>

@@ -1,0 +1,281 @@
+/*
+CSS-only animated loader for long running Daybreak Agent requests.
+
+Step 1 plays once as an introduction for one phase. Steps 2-10 then loop over a cycle
+of nine phases, each offset by one phase so that only one scene and message is visible
+at a time. Every scene animation that needs to start in sync with its step (e.g. the
+pencil) uses the phase as its duration, because every step begins on a multiple of the
+phase. See templates/components/agentLoader.html.
+*/
+
+.agent-loader {
+  --agent-phase: 3.2s;
+  --agent-loop: calc(var(--agent-phase) * 9);
+  --agent-color: var(--bs-body-color, #12263f);
+  --agent-bg: var(--bs-body-bg, #fff);
+  --agent-accent: var(--bs-warning, #f6c343);
+  --agent-danger: var(--bs-danger, #e63757);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 3rem 0;
+  color: var(--agent-color);
+}
+
+.agent-loader-art {
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Shared shape styles */
+.agent-loader .agent-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.agent-loader .agent-thin { stroke-width: 1.5; }
+.agent-loader .agent-fill { fill: var(--agent-bg); }
+.agent-loader .agent-fill-dark { fill: currentColor; }
+.agent-loader .agent-solid { fill: currentColor; }
+.agent-loader .agent-muted { fill: currentColor; fill-opacity: 0.2; }
+
+.agent-loader .agent-text {
+  stroke: currentColor;
+  stroke-opacity: 0.3;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+/* Librarian */
+.agent-loader .agent-chain {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 1.5 2;
+  stroke-linecap: round;
+}
+
+.agent-loader .agent-blush { fill: var(--bs-pink, #ff679b); fill-opacity: 0.45; }
+
+.agent-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: agent-blink 4s infinite;
+}
+
+/* Steps: an introduction that plays once followed by a nine step loop */
+.agent-step {
+  opacity: 0;
+  animation: agent-loop var(--agent-loop) infinite both;
+}
+
+.agent-step-1  { animation: agent-intro var(--agent-phase) 1 both; }
+.agent-step-2  { animation-delay: var(--agent-phase); }
+.agent-step-3  { animation-delay: calc(var(--agent-phase) * 2); }
+.agent-step-4  { animation-delay: calc(var(--agent-phase) * 3); }
+.agent-step-5  { animation-delay: calc(var(--agent-phase) * 4); }
+.agent-step-6  { animation-delay: calc(var(--agent-phase) * 5); }
+.agent-step-7  { animation-delay: calc(var(--agent-phase) * 6); }
+.agent-step-8  { animation-delay: calc(var(--agent-phase) * 7); }
+.agent-step-9  { animation-delay: calc(var(--agent-phase) * 8); }
+.agent-step-10 { animation-delay: calc(var(--agent-phase) * 9); }
+
+/* Messages are stacked in a single grid cell so the height does not change */
+.agent-loader-messages {
+  display: grid;
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+.agent-loader-messages .agent-step {
+  grid-area: 1 / 1;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Coffee: percolating bubbles and rising steam */
+.agent-bubble {
+  fill: currentColor;
+  animation: agent-bubble 0.8s ease-out infinite;
+}
+
+.agent-bubble-2 { animation-delay: 0.27s; }
+.agent-bubble-3 { animation-delay: 0.53s; }
+
+.agent-steam {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+  animation: agent-steam 1.6s ease-out infinite;
+}
+
+.agent-steam-2 { animation-delay: 0.5s; }
+.agent-steam-3 { animation-delay: 1s; }
+
+/* Browser: scrolling web page */
+.agent-browser-scroll { animation: agent-scroll calc(var(--agent-phase) / 1.5) linear infinite; }
+
+/* Book: page flipping across the spine */
+.agent-book-page {
+  transform-box: view-box;
+  transform-origin: 144px 0;
+  animation: agent-flip calc(var(--agent-phase) / 2) ease-in-out infinite;
+}
+
+/* Writing and striking out lines, followed by the pencil */
+.agent-ink,
+.agent-strike {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.agent-ink { stroke: currentColor; stroke-width: 2.5; }
+.agent-strike { stroke: var(--agent-danger); stroke-width: 2; }
+
+.agent-draw-1 { animation: agent-draw-1 var(--agent-phase) linear infinite; }
+.agent-draw-2 { animation: agent-draw-2 var(--agent-phase) linear infinite; }
+.agent-draw-3 { animation: agent-draw-3 var(--agent-phase) linear infinite; }
+.agent-draw-4 { animation: agent-draw-4 var(--agent-phase) linear infinite; }
+
+.agent-pencil { animation: agent-pencil var(--agent-phase) linear infinite; }
+.agent-loader .agent-eraser { fill: var(--agent-danger); }
+
+/* Thinking dots */
+.agent-think-dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: agent-think 1.2s ease-in-out infinite;
+}
+
+.agent-think-dot-2 { animation-delay: 0.2s; }
+.agent-think-dot-3 { animation-delay: 0.4s; }
+
+/* Light bulb: glowing glass and pulsing rays */
+.agent-loader .agent-bulb-glass {
+  fill: var(--agent-accent);
+  animation: agent-glow 1.6s ease-in-out infinite;
+}
+
+.agent-ray {
+  stroke: var(--agent-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: agent-ray 1.6s ease-in-out infinite;
+}
+
+.agent-ray-2, .agent-ray-4 { animation-delay: 0.2s; }
+.agent-ray-3 { animation-delay: 0.4s; }
+
+/* Keyframes */
+@keyframes agent-intro {
+  0%   { opacity: 0; transform: translateY(4px); }
+  8%   { opacity: 1; transform: translateY(0); }
+  90%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Each loop step is visible for 1/9 (11.11%) of the loop */
+@keyframes agent-loop {
+  0%     { opacity: 0; transform: translateY(4px); }
+  1%     { opacity: 1; transform: translateY(0); }
+  10%    { opacity: 1; transform: translateY(0); }
+  11.11% { opacity: 0; transform: translateY(-4px); }
+  100%   { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes agent-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96%           { transform: scaleY(0.1); }
+}
+
+@keyframes agent-bubble {
+  0%   { opacity: 0; transform: translateY(4px); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes agent-steam {
+  0%   { opacity: 0; transform: translateY(4px); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes agent-scroll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50px); }
+}
+
+@keyframes agent-flip {
+  0%, 20% { transform: scaleX(1); }
+  80%     { transform: scaleX(-1); opacity: 1; }
+  99%     { transform: scaleX(-1); opacity: 0; }
+  100%    { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes agent-draw-1 {
+  0%        { stroke-dashoffset: 1; }
+  24%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes agent-draw-2 {
+  0%, 25%   { stroke-dashoffset: 1; }
+  49%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes agent-draw-3 {
+  0%, 50%   { stroke-dashoffset: 1; }
+  74%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes agent-draw-4 {
+  0%, 75%   { stroke-dashoffset: 1; }
+  99%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes agent-pencil {
+  0%   { transform: translate(114px, 42px); }
+  24%  { transform: translate(160px, 42px); }
+  25%  { transform: translate(114px, 54px); }
+  49%  { transform: translate(160px, 54px); }
+  50%  { transform: translate(114px, 66px); }
+  74%  { transform: translate(160px, 66px); }
+  75%  { transform: translate(114px, 78px); }
+  99%  { transform: translate(146px, 78px); }
+  100% { transform: translate(114px, 42px); }
+}
+
+@keyframes agent-think {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50%      { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes agent-glow {
+  0%, 100% { fill-opacity: 0.25; }
+  50%      { fill-opacity: 0.75; }
+}
+
+@keyframes agent-ray {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 1; }
+}
+
+/* Respect reduced motion: show the introduction step without animation */
+@media (prefers-reduced-motion: reduce) {
+  .agent-loader *,
+  .agent-loader *::before,
+  .agent-loader *::after {
+    animation: none !important;
+  }
+
+  .agent-step-1 { opacity: 1; }
+}
