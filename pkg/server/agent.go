@@ -4,9 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"math/rand/v2"
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -64,36 +62,89 @@ func (s *Server) CompanyLEILookup(ctx context.Context, c *gin.Context) *errors.H
 		company.IVMS101.Valid = true
 	}
 
-	out := scene.New(c).WithAPIData(api.NewCompany(company))
-	out[scene.LEILookup] = result
+	out := scene.New(c).WithAPIData(api.NewCompany(company)).WithAgentData(result)
 
 	c.HTML(http.StatusOK, "partials/companies/leiLookup.html", out)
 	return nil
 }
 
-// Uses the Daybreak Endeavor agent to resolve the company, rendering a partial that
-// shows the resolution results.
-//
-// TODO: this is currently a stub that sleeps for 2-4 seconds and has a 50% chance of
-// returning an error to simulate the behavior of the agent.
+// Uses the Daybreak Endeavor agent to resolve the company and its contacts, rendering
+// a partial that shows the Markdown resolution report returned by the agent.
 //
 // HTMX Only Endpoint
 func (s *Server) CompanyResolve(ctx context.Context, c *gin.Context) *errors.HTTP {
-	// Simulate agent latency of 2-4 seconds.
-	delay := 2*time.Second + rand.N(2*time.Second)
-	select {
-	case <-time.After(delay):
-	case <-ctx.Done():
-		return api.Error(http.StatusRequestTimeout, ctx.Err(), "request canceled")
+	var (
+		err       error
+		ok        bool
+		companyID uuid.UUID
+		company   *db.Company
+		contacts  []*db.Contact
+		result    *endeavor.Output
+		report    string
+	)
+
+	if s.agent == nil {
+		return api.Error(http.StatusServiceUnavailable, errors.ErrEndeavorDisabled, "endeavor agent is not enabled")
 	}
 
-	// Simulate a 50% chance of failure.
-	if rand.IntN(2) == 0 {
-		return api.Error(http.StatusBadRequest, errors.ErrResolveStubFailure, "could not resolve company")
+	if companyID, err = uuid.Parse(c.Param("id")); err != nil {
+		return api.Error(http.StatusNotFound, err, "invalid company ID")
 	}
 
-	c.HTML(http.StatusOK, "partials/companies/resolve.html", scene.New(c))
+	if company, err = s.db.RetrieveCompany(ctx, companyID); err != nil {
+		if errors.Is(err, errors.ErrNotFound) {
+			return api.Error(http.StatusNotFound, err, "company not found")
+		}
+		return api.Error(http.StatusInternalServerError, err, "failed to retrieve company")
+	}
+
+	if contacts, err = s.db.ListCompanyContacts(ctx, companyID); err != nil {
+		return api.Error(http.StatusInternalServerError, err, "failed to retrieve company contacts")
+	}
+
+	if result, err = s.agent.ResolveCounterparty(ctx, newResolveCounterpartyRequest(company, contacts)); err != nil {
+		return api.Error(http.StatusBadGateway, err, "could not resolve company with agent")
+	}
+
+	if report, ok = result.Output.(string); !ok {
+		return api.Error(http.StatusBadGateway, errors.ErrUnexpectedAgentData, "unexpected resolve output from agent")
+	}
+
+	out := scene.New(c).WithAPIData(api.NewCompany(company)).WithAgentData(report)
+
+	c.HTML(http.StatusOK, "partials/companies/resolve.html", out)
 	return nil
+}
+
+// Creates the resolve counterparty agent request from the company and its contacts.
+func newResolveCounterpartyRequest(company *db.Company, contacts []*db.Contact) *endeavor.ResolveCounterpartyRequest {
+	req := &endeavor.ResolveCounterpartyRequest{
+		LEI:              company.LEI.String,
+		Name:             company.Name,
+		Country:          company.Country,
+		Website:          company.Website,
+		Contacts:         make([]*endeavor.CounterpartyContact, 0, len(contacts)),
+		VASPCategories:   []string(company.VASPCategories),
+		BusinessCategory: company.BusinessCategory.String,
+	}
+
+	if req.VASPCategories == nil {
+		req.VASPCategories = []string{}
+	}
+
+	if company.IVMS101.Valid && len(bytes.TrimSpace(company.IVMS101.JSONB)) > 0 {
+		req.IVMSRecord = json.RawMessage(company.IVMS101.JSONB)
+	}
+
+	for _, contact := range contacts {
+		req.Contacts = append(req.Contacts, &endeavor.CounterpartyContact{
+			Name:  contact.Name,
+			Role:  contact.Role.String,
+			Email: contact.Email,
+		})
+	}
+
+	return req
 }
 
 // Updates the IVMS101 legal person record with the data from a successful LEI lookup.

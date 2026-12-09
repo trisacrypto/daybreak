@@ -1,10 +1,13 @@
 package server
 
 import (
+	"database/sql"
 	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/trisacrypto/daybreak/pkg/db"
+	"github.com/trisacrypto/daybreak/pkg/db/fields"
 	"github.com/trisacrypto/daybreak/pkg/endeavor"
 	"github.com/trisacrypto/trisa/pkg/ivms101"
 )
@@ -107,6 +110,63 @@ func TestUpdateIVMS101(t *testing.T) {
 			require.Empty(t, person.NationalIdentification.CountryOfIssue, "expected no country of issue for an LEIX identifier")
 			require.Empty(t, person.NationalIdentification.RegistrationAuthority, "expected no registration authority for an LEIX identifier")
 			tc.check(t, person)
+		})
+	}
+}
+
+func TestNewResolveCounterpartyRequest(t *testing.T) {
+	ivms := `{"name":{"nameIdentifier":[{"legalPersonName":"Advanced Payment Solutions","legalPersonNameIdentifierType":"LEGL"}]},"countryOfRegistration":"KZ"}`
+
+	tests := []struct {
+		name     string
+		company  *db.Company
+		contacts []*db.Contact
+		expected string
+	}{
+		{
+			name: "Full",
+			company: &db.Company{
+				LEI:              sql.NullString{String: "984500B3F2DEFEDDFF68", Valid: true},
+				Name:             "Advanced Payment Solutions",
+				Country:          "KZ",
+				Website:          "https://aps.money",
+				BusinessCategory: sql.NullString{String: "BUSINESS_ENTITY", Valid: true},
+				VASPCategories:   []string{"Other"},
+				IVMS101:          fields.NullJSONB{Valid: true, JSONB: fields.JSONB(ivms)},
+			},
+			contacts: []*db.Contact{
+				{Name: "Athina Apostolou", Email: "athina.apostolou@aps.money", Role: sql.NullString{String: "Chief Legal Officer", Valid: true}},
+				{Name: "Nuradil Aitmukhambet", Email: "nuradil.aitmukhambet@aps.money"},
+			},
+			expected: `{"lei":"984500B3F2DEFEDDFF68","name":"Advanced Payment Solutions","country":"KZ","website":"https://aps.money","contacts":[{"name":"Athina Apostolou","role":"Chief Legal Officer","email":"athina.apostolou@aps.money"},{"name":"Nuradil Aitmukhambet","role":"","email":"nuradil.aitmukhambet@aps.money"}],"ivms_record":` + ivms + `,"vasp_categories":["Other"],"business_category":"BUSINESS_ENTITY"}`,
+		},
+		{
+			name: "Minimal",
+			company: &db.Company{
+				Name:    "Rotational Labs",
+				Country: "US",
+				Website: "https://rotational.io",
+			},
+			expected: `{"lei":"","name":"Rotational Labs","country":"US","website":"https://rotational.io","contacts":[],"ivms_record":null,"vasp_categories":[],"business_category":""}`,
+		},
+		{
+			name: "EmptyIVMS101",
+			company: &db.Company{
+				Name:    "Rotational Labs",
+				Country: "US",
+				Website: "https://rotational.io",
+				IVMS101: fields.NullJSONB{Valid: true, JSONB: fields.JSONB("  ")},
+			},
+			expected: `{"lei":"","name":"Rotational Labs","country":"US","website":"https://rotational.io","contacts":[],"ivms_record":null,"vasp_categories":[],"business_category":""}`,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			req := newResolveCounterpartyRequest(tc.company, tc.contacts)
+			actual, err := json.Marshal(req)
+			require.NoError(t, err, "expected the resolve counterparty request to marshal to JSON")
+			require.JSONEq(t, tc.expected, string(actual), "expected the request JSON to match the Endeavor resolve counterparty format")
 		})
 	}
 }

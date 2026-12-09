@@ -44,21 +44,21 @@ func TestLiveEndeavor(t *testing.T) {
 	})
 
 	t.Run("ResolveCounterparty", func(t *testing.T) {
-		info := map[string]any{
-			"name":    "Rotational Labs",
-			"website": "https://rotational.io",
-			"lei":     "",
-			"country": "US",
-			"contacts": []map[string]any{
+		info := &ResolveCounterpartyRequest{
+			Name:    "Rotational Labs",
+			Website: "https://rotational.io",
+			LEI:     "",
+			Country: "US",
+			Contacts: []*CounterpartyContact{
 				{
-					"name":  "Rotational Support",
-					"email": "support@rotational.io",
-					"role":  "Support",
+					Name:  "Rotational Support",
+					Email: "support@rotational.io",
+					Role:  "Support",
 				},
 			},
-			"ivms_record":       nil,
-			"vasp_categories":   []string{"Other"},
-			"business_category": "BUSINESS_ENTITY",
+			IVMSRecord:       nil,
+			VASPCategories:   []string{"Other"},
+			BusinessCategory: "BUSINESS_ENTITY",
 		}
 		out, err := client.ResolveCounterparty(ctx, info)
 		require.NoError(t, err)

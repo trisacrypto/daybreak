@@ -1,1 +1,21 @@
-<p class="lead">TODO: REsolve Company</p>
+{{- with .ResolvedCounterparty }}
+<div id="agentReport" class="card">
+  <div class="card-header">
+    <h4 class="card-header-title">Daybreak Agent Report</h4>
+    <button type="button" class="btn btn-sm btn-white" data-action="popout-report"
+      title="Open report in a new window" aria-label="Open report in a new window">
+      <i class="fe fe-external-link"></i>
+    </button>
+  </div>
+  <div class="card-body">
+    {{ . | markdown }}
+  </div>
+</div>
+{{- else }}
+<div class="alert alert-warning d-flex align-items-center justify-content-between" role="alert">
+  <div>The agent did not return a resolution report for this company.</div>
+  <button type="button" class="btn btn-sm btn-light ms-3 text-nowrap" data-action="retry-resolve">
+    <i class="fe fe-refresh-cw me-1"></i> Retry
+  </button>
+</div>
+{{- end }}

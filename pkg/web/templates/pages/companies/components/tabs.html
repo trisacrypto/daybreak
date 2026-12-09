@@ -12,11 +12,13 @@
           Edit
         </a>
       </li>
+      {{ if $.Endeavor }}
       <li class="nav-item">
         <a href="/companies/{{ .ID }}/resolve" class='nav-link{{ if endswith .Page "resolve" }} active{{ end }}'>
           Resolve
         </a>
       </li>
+      {{ end }}
     </ul>
   </div>
 </div>
