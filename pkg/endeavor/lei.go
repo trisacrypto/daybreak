@@ -2,11 +2,8 @@ package endeavor
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"time"
-
-	"github.com/trisacrypto/daybreak/pkg/errors"
 )
 
 type LEILookupRequest struct {
@@ -40,8 +37,8 @@ func (c *Client) LEILookup(ctx context.Context, in *LEILookupRequest) (_ *LEILoo
 
 	// Convert the output to the correct type.
 	result := &LEILookupResult{}
-	if err = json.Unmarshal([]byte(out.Output.(string)), &result); err != nil {
-		return nil, errors.New("unexpected data returned from Daybreak agent")
+	if err = unmarshalAgentJSON(out.Output, result); err != nil {
+		return nil, err
 	}
 
 	result.Usage = out.Usage

@@ -35,8 +35,10 @@ var (
 	ErrNotImplemented = errors.New("this operation is not implemented")
 
 	// Endeavor errors
-	ErrMissingCredentials = errors.New("missing Endeavor API credentials")
-	ErrEndeavorAuth       = errors.New("failed to authenticate with Endeavor API")
+	ErrMissingCredentials  = errors.New("missing Endeavor API credentials")
+	ErrEndeavorAuth        = errors.New("failed to authenticate with Endeavor API")
+	ErrEndeavorDisabled    = errors.New("the Endeavor agent is not enabled")
+	ErrUnexpectedAgentData = errors.New("unexpected data returned from Daybreak agent")
 )
 
 // In is a helper function to check if an error is in a list of errors.

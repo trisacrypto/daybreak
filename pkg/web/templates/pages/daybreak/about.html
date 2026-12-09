@@ -195,5 +195,40 @@
     </div>
 
   </div>
+
+  <div class="col-12 col-md-6 col-lg-4">
+
+    <!-- Endeavor Enabled -->
+    <div class="card">
+      <div class="card-body">
+        <div class="row align-items-center gx-0">
+          <div class="col">
+
+            <!-- Title -->
+            <h6 class="text-uppercase text-body-secondary mb-2">
+              Endeavor Agent
+            </h6>
+
+            <!-- Heading -->
+            <span class="h2 mb-0">
+              {{- if .Endeavor }}
+              Enabled
+              {{- else }}
+              Disabled
+              {{- end }}
+            </span>
+
+          </div>
+          <div class="col-auto">
+
+            <!-- Icon -->
+            <span class="h2 fe fe-codesandbox text-body-secondary mb-0"></span>
+
+          </div>
+        </div> <!-- / .row -->
+      </div>
+    </div>
+
+  </div>
 </div>
 {{- end }}

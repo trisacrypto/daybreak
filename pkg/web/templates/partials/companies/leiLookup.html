@@ -1,0 +1,113 @@
+{{- $company := .Company }}
+{{- with .LEILookupResult }}
+{{- if .Success }}
+<!-- Successful LEI Lookup -->
+<div class="d-flex align-items-start mb-4">
+  <span class="badge text-bg-success fs-6 me-3"><i class="fe fe-check-circle me-1"></i> LEI Found</span>
+  <div>
+    <h3 class="mb-1">{{ .Name }}</h3>
+    <p class="mb-0 text-body-secondary">
+      <code>{{ .LEI }}</code>
+      {{- if .Country }} &middot; {{ flag .Country }} {{ country .Country }}{{ end }}
+    </p>
+  </div>
+</div>
+{{- else }}
+<!-- Unsuccessful LEI Lookup -->
+<div class="d-flex align-items-center mb-4">
+  <span class="badge text-bg-warning fs-6 me-3"><i class="fe fe-alert-triangle me-1"></i> No LEI Found</span>
+  <p class="mb-0 text-body-secondary">The agent could not confirm a Legal Entity Identifier for this company.</p>
+</div>
+{{- end }}
+
+{{- if .Reason }}
+<h5 class="text-uppercase text-body-secondary mb-2">Reasoning</h5>
+<p class="mb-4">{{ .Reason }}</p>
+{{- end }}
+
+{{- if .Sources }}
+<h5 class="text-uppercase text-body-secondary mb-2">Sources</h5>
+<ul class="list-unstyled mb-4">
+  {{- range .Sources }}
+  {{- $href := . }}
+  {{- if not (startswith . "http") }}{{ $href = printf "https://%s" . }}{{ end }}
+  <li class="text-truncate">
+    <i class="fe fe-external-link me-1 text-body-secondary"></i>
+    <a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ . }}</a>
+  </li>
+  {{- end }}
+</ul>
+{{- end }}
+
+{{- if and .Success $company }}
+<hr class="my-4">
+
+<h4 class="mb-0">Update Company Record</h4>
+<small class="form-text text-body-secondary">
+  Review the values returned by the lookup and save them to the company record.
+</small>
+
+<form id="leiLookupForm" class="mt-3" hx-put="/v1/companies/{{ $company.ID }}" hx-ext="form-json" hx-swap="none"
+  hx-indicator="#leiLookupLoader" hx-disabled-elt="find button[type='submit']">
+
+  <div class="leiLookupAlerts"></div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="form-group">
+        <label class="form-label mb-0" for="leiLookupName">Name</label>
+        <small class="form-text text-body-secondary">Currently: {{ $company.Name }}</small>
+        <input type="text" class="form-control" id="leiLookupName" name="name" value="{{ or .Name $company.Name }}" required>
+        <div class="invalid-feedback"></div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="form-group">
+        <label class="form-label mb-0" for="leiLookupLEI">LEI</label>
+        <small class="form-text text-body-secondary">Currently: {{ or $company.LEI "none" }}</small>
+        <input type="text" class="form-control" id="leiLookupLEI" name="lei" value="{{ .LEI }}" maxlength="20">
+        <div class="invalid-feedback"></div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="form-group">
+        <label class="form-label mb-0" for="leiLookupCountry">Country</label>
+        <small class="form-text text-body-secondary">Currently: {{ or (country $company.Country) "none" }}</small>
+        {{- $selected := or .Country $company.Country }}
+        <select class="form-control" id="leiLookupCountry" name="country">
+          <option value="" {{- if eq $selected "" }} selected{{ end }} disabled>Select a country</option>
+          {{- range countries }}
+          <option value="{{ .Alpha2 }}" {{- if eq .Alpha2 $selected }} selected{{ end }}>{{ .ShortName }}</option>
+          {{- end }}
+        </select>
+        <div class="invalid-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remaining company fields are preserved as-is -->
+  <input type="hidden" name="website" value="{{ $company.Website }}">
+  <input type="hidden" name="domain" value="{{ $company.Domain }}">
+  {{- if $company.BusinessCategory }}
+  <input type="hidden" name="business_category" value="{{ $company.BusinessCategory }}">
+  {{- end }}
+  {{- range $company.VASPCategories }}
+  <input type="hidden" name="vasp_categories[]" value="{{ . }}">
+  {{- end }}
+
+  <div class="form-group">
+    <label class="form-label mb-0" for="leiLookupIVMS101">IVMS 101 Record</label>
+    <small class="form-text text-body-secondary">
+      Updated with the legal name, country of registration, and LEI from the lookup. Review before saving.
+    </small>
+    <textarea class="form-control font-monospace" id="leiLookupIVMS101" name="ivms101" rows="12">{{ prettifyJSON $company.IVMS101 }}</textarea>
+    <div class="invalid-feedback"></div>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Update Company</button>
+  <span id="leiLookupLoader" class="htmx-indicator spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>
+</form>
+{{- end }}
+{{- else }}
+<div class="alert alert-danger mb-0" role="alert">The LEI lookup did not return a result.</div>
+{{- end }}

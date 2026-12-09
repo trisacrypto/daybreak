@@ -8,16 +8,17 @@ import (
 	"github.com/trisacrypto/daybreak/pkg"
 	"github.com/trisacrypto/daybreak/pkg/api/v1"
 	"github.com/trisacrypto/daybreak/pkg/config"
+	"github.com/trisacrypto/daybreak/pkg/endeavor"
 )
 
 var (
 	// Compute the version of the package at runtime so it is static for all contexts.
-	version      = pkg.Version(false)
-	shortVersion = pkg.Version(true)
-	revision     = pkg.GitVersion
-	buildDate    = pkg.BuildDate
-	logoutURL    = "#"
-	endeavor     = false
+	version         = pkg.Version(false)
+	shortVersion    = pkg.Version(true)
+	revision        = pkg.GitVersion
+	buildDate       = pkg.BuildDate
+	logoutURL       = "#"
+	endeavorEnabled = false
 )
 
 // Keys for default Scene context items
@@ -32,6 +33,7 @@ const (
 	Path         = "Path"
 	LogoutURL    = "LogoutURL"
 	Endeavor     = "Endeavor"
+	LEILookup    = "LEILookup"
 )
 
 type Scene map[string]any
@@ -44,7 +46,7 @@ func New(c *gin.Context) Scene {
 			Revision:     revision,
 			BuildDate:    buildDate,
 			LogoutURL:    logoutURL,
-			Endeavor:     endeavor,
+			Endeavor:     endeavorEnabled,
 		}
 	}
 
@@ -55,6 +57,7 @@ func New(c *gin.Context) Scene {
 		Revision:     revision,
 		BuildDate:    buildDate,
 		LogoutURL:    logoutURL,
+		Endeavor:     endeavorEnabled,
 	}
 
 	// Set path from the gin context
@@ -150,6 +153,19 @@ func (s Scene) LicenseCredentials() *api.LicenseCredentials {
 }
 
 //============================================================================
+// Agent Result Helpers
+//============================================================================
+
+func (s Scene) LEILookupResult() *endeavor.LEILookupResult {
+	if data, ok := s[LEILookup]; ok {
+		if out, ok := data.(*endeavor.LEILookupResult); ok {
+			return out
+		}
+	}
+	return nil
+}
+
+//============================================================================
 // Configure the Scene
 //============================================================================
 
@@ -160,5 +176,5 @@ func Configure() {
 	}
 
 	// Add the Endeavor flag to the Scene
-	endeavor = conf.Endeavor.Enabled()
+	endeavorEnabled = conf.Endeavor.Enabled()
 }

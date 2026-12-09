@@ -173,6 +173,7 @@ func (s *Server) Serve() (err error) {
 		slog.String("url", s.URL().String()),
 		slog.Bool("maintenance", s.conf.Maintenance),
 		slog.String("version", pkg.Version(false)),
+		slog.Bool("endeavor", s.conf.Endeavor.Enabled()),
 	)
 	return <-s.errc
 }
