@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"math/rand/v2"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -66,6 +68,31 @@ func (s *Server) CompanyLEILookup(ctx context.Context, c *gin.Context) *errors.H
 	out[scene.LEILookup] = result
 
 	c.HTML(http.StatusOK, "partials/companies/leiLookup.html", out)
+	return nil
+}
+
+// Uses the Daybreak Endeavor agent to resolve the company, rendering a partial that
+// shows the resolution results.
+//
+// TODO: this is currently a stub that sleeps for 2-4 seconds and has a 50% chance of
+// returning an error to simulate the behavior of the agent.
+//
+// HTMX Only Endpoint
+func (s *Server) CompanyResolve(ctx context.Context, c *gin.Context) *errors.HTTP {
+	// Simulate agent latency of 2-4 seconds.
+	delay := 2*time.Second + rand.N(2*time.Second)
+	select {
+	case <-time.After(delay):
+	case <-ctx.Done():
+		return api.Error(http.StatusRequestTimeout, ctx.Err(), "request canceled")
+	}
+
+	// Simulate a 50% chance of failure.
+	if rand.IntN(2) == 0 {
+		return api.Error(http.StatusBadRequest, errors.ErrResolveStubFailure, "could not resolve company")
+	}
+
+	c.HTML(http.StatusOK, "partials/companies/resolve.html", scene.New(c))
 	return nil
 }
 

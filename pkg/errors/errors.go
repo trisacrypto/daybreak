@@ -39,6 +39,7 @@ var (
 	ErrEndeavorAuth        = errors.New("failed to authenticate with Endeavor API")
 	ErrEndeavorDisabled    = errors.New("the Endeavor agent is not enabled")
 	ErrUnexpectedAgentData = errors.New("unexpected data returned from Daybreak agent")
+	ErrResolveStubFailure  = errors.New("simulated company resolve failure")
 )
 
 // In is a helper function to check if an error is in a list of errors.

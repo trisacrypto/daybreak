@@ -91,6 +91,7 @@ func (s *Server) setupRoutes() (err error) {
 		uia.GET("/companies", Wrap("ui.companies.list", s.CompanyDashboardPage))
 		uia.GET("/companies/:id", Wrap("ui.company.detail", s.CompanyDetailPage))
 		uia.GET("/companies/:id/edit", Wrap("ui.company.edit", s.CompanyEditPage))
+		uia.GET("/companies/:id/resolve", Wrap("ui.company.resolve", s.CompanyResolvePage))
 		uia.GET("/licenses", Wrap("ui.licenses.list", s.LicenseDashboardPage))
 		uia.GET("/licenses/:id", Wrap("ui.licenses.detail", s.LicenseDetailPage))
 		uia.GET("/licenses/:id/edit", Wrap("ui.licenses.edit", s.LicenseEditPage))
@@ -123,6 +124,7 @@ func (s *Server) setupRoutes() (err error) {
 
 		// HTMX only Company Agent Actions
 		v1a.GET("/companies/:id/lei-lookup", htmx.Only, auth.DaybreakEditor, Wrap("api.companies.lei_lookup", s.CompanyLEILookup))
+		v1a.GET("/companies/:id/resolve", htmx.Only, auth.DaybreakContributor, Wrap("api.companies.resolve", s.CompanyResolve))
 
 		// Contacts Resource
 		v1a.GET("/contacts", auth.EnvoyUser, Wrap("api.contacts.list", s.ListContacts))
