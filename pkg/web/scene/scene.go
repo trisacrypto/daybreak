@@ -30,10 +30,10 @@ const (
 	Page         = "Page"
 	User         = "User"
 	APIData      = "APIData"
+	AgentData    = "AgentData"
 	Path         = "Path"
 	LogoutURL    = "LogoutURL"
 	Endeavor     = "Endeavor"
-	LEILookup    = "LEILookup"
 )
 
 type Scene map[string]any
@@ -77,6 +77,11 @@ func (s Scene) Update(o Scene) Scene {
 
 func (s Scene) WithAPIData(data any) Scene {
 	s[APIData] = data
+	return s
+}
+
+func (s Scene) WithAgentData(data any) Scene {
+	s[AgentData] = data
 	return s
 }
 
@@ -157,12 +162,21 @@ func (s Scene) LicenseCredentials() *api.LicenseCredentials {
 //============================================================================
 
 func (s Scene) LEILookupResult() *endeavor.LEILookupResult {
-	if data, ok := s[LEILookup]; ok {
+	if data, ok := s[AgentData]; ok {
 		if out, ok := data.(*endeavor.LEILookupResult); ok {
 			return out
 		}
 	}
 	return nil
+}
+
+func (s Scene) ResolvedCounterparty() string {
+	if data, ok := s[AgentData]; ok {
+		if out, ok := data.(string); ok {
+			return out
+		}
+	}
+	return ""
 }
 
 //============================================================================

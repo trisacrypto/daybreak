@@ -1,0 +1,202 @@
+{{- define "agentLoader" -}}
+{{- /*
+  Animated, CSS-only loading indicator for long running Daybreak Agent requests.
+  Requires /static/css/agent-loader.css. Step 1 plays once as an introduction, then
+  steps 2-10 loop. The animation restarts whenever the element is inserted into the
+  DOM, so no JavaScript is required.
+*/ -}}
+<div class="agent-loader" role="status">
+  <span class="visually-hidden">Daybreak Agent is researching this company, please wait.</span>
+
+  <svg class="agent-loader-art" viewBox="0 0 200 120" width="280" height="168" aria-hidden="true" focusable="false">
+    {{ template "agentLibrarian" }}
+
+    <g class="agent-step agent-step-1">{{ template "agentSceneCoffee" }}</g>
+    <g class="agent-step agent-step-2">{{ template "agentSceneBrowser" "agentClip2" }}</g>
+    <g class="agent-step agent-step-3">{{ template "agentSceneBook" }}</g>
+    <g class="agent-step agent-step-4">{{ template "agentSceneWrite" }}</g>
+    <g class="agent-step agent-step-5">{{ template "agentSceneStrike" }}</g>
+    <g class="agent-step agent-step-6">{{ template "agentSceneThink" }}</g>
+    <g class="agent-step agent-step-7">{{ template "agentSceneBrowser" "agentClip7" }}</g>
+    <g class="agent-step agent-step-8">{{ template "agentSceneBulb" }}</g>
+    <g class="agent-step agent-step-9">{{ template "agentSceneCoffee" }}</g>
+    <g class="agent-step agent-step-10">{{ template "agentSceneWrite" }}</g>
+  </svg>
+
+  <div class="agent-loader-messages" aria-hidden="true">
+    <span class="agent-step agent-step-1">Daybreak Agent starting research &hellip;</span>
+    <span class="agent-step agent-step-2">Daybreak Agent searching the web &hellip;</span>
+    <span class="agent-step agent-step-3">Daybreak Agent reviewing GLEIF Directory &hellip;</span>
+    <span class="agent-step agent-step-4">Daybreak Agent compiling report &hellip;</span>
+    <span class="agent-step agent-step-5">Daybreak Agent editing original data &hellip;</span>
+    <span class="agent-step agent-step-6">More research is required &hellip;</span>
+    <span class="agent-step agent-step-7">Daybreak Agent conducting more web searches &hellip;</span>
+    <span class="agent-step agent-step-8">Daybreak Agent considering approaches &hellip;</span>
+    <span class="agent-step agent-step-9">More coffee is required &hellip;</span>
+    <span class="agent-step agent-step-10">Daybreak Agent drafting and editing &hellip;</span>
+  </div>
+</div>
+{{- end -}}
+
+{{- define "agentLibrarian" }}
+<g class="agent-librarian">
+  <!-- Bun with a pencil through it -->
+  <circle class="agent-stroke agent-fill-dark" cx="46" cy="14" r="8" />
+  <line class="agent-stroke" x1="32" y1="18" x2="60" y2="7" />
+  <polygon class="agent-solid" points="60,7 65,5 61,9.5" />
+
+  <!-- Head, ear receptors, and hair -->
+  <circle class="agent-stroke agent-fill" cx="23" cy="42" r="3.5" />
+  <circle class="agent-stroke agent-fill" cx="69" cy="42" r="3.5" />
+  <rect class="agent-stroke agent-fill" x="24" y="20" width="44" height="38" rx="16" />
+  <path class="agent-stroke agent-fill-dark" d="M24.5 38 C22 23 33 17 46 17 C59 17 70 24 67.5 38 C62 30 53 27 45 28.5 C37 30 30 34 24.5 38 Z" />
+
+  <!-- Eyes, cat-eye glasses, and glasses chain -->
+  <g class="agent-eyes">
+    <circle class="agent-solid" cx="37" cy="42.5" r="2.2" />
+    <circle class="agent-solid" cx="55" cy="42.5" r="2.2" />
+  </g>
+  <path class="agent-stroke agent-thin" d="M31 37 L43 37 Q45 37 44.5 40 Q43.5 47 37 47 Q30.5 47 29.5 41 L26 35 Z" />
+  <path class="agent-stroke agent-thin" d="M61 37 L49 37 Q47 37 47.5 40 Q48.5 47 55 47 Q61.5 47 62.5 41 L66 35 Z" />
+  <path class="agent-stroke agent-thin" d="M44.5 39 Q46 37.5 47.5 39" />
+  <path class="agent-chain" d="M29.5 41 Q25 56 37 64" />
+  <path class="agent-chain" d="M62.5 41 Q67 56 55 64" />
+
+  <!-- Cheeks and smile -->
+  <ellipse class="agent-blush" cx="32" cy="51.5" rx="3" ry="1.8" />
+  <ellipse class="agent-blush" cx="60" cy="51.5" rx="3" ry="1.8" />
+  <path class="agent-stroke agent-thin" d="M42 52 Q46 55.5 50 52" />
+
+  <!-- Neck -->
+  <rect class="agent-stroke agent-fill" x="41" y="58" width="10" height="6" rx="1" />
+
+  <!-- Skirt and cardigan -->
+  <path class="agent-stroke agent-fill-dark" d="M24 96 L18 110 L74 110 L68 96 Z" />
+  <path class="agent-stroke agent-fill" d="M22 98 L24 74 Q26 64 38 64 L54 64 Q66 64 68 74 L70 98 Z" />
+  <path class="agent-stroke agent-thin" d="M38 64 L46 77 L54 64" />
+  <path class="agent-stroke agent-thin" d="M46 77 V98" />
+  <circle class="agent-solid" cx="43.5" cy="83" r="1.4" />
+  <circle class="agent-solid" cx="43.5" cy="91" r="1.4" />
+  <rect class="agent-stroke agent-thin agent-fill" x="54" y="79" width="9" height="6" rx="1" />
+  <line class="agent-stroke agent-thin" x1="56" y1="82" x2="61" y2="82" />
+
+  <!-- Arms: one resting, one reaching toward the scene -->
+  <path class="agent-stroke" d="M25 74 Q18 86 24 96" />
+  <path class="agent-stroke" d="M66 73 L78 86 L89 78" />
+  <circle class="agent-stroke agent-fill" cx="91" cy="77" r="2.5" />
+
+  <!-- Stack of books -->
+  <rect class="agent-stroke agent-thin agent-fill" x="78" y="106" width="24" height="6" rx="1" />
+  <rect class="agent-stroke agent-thin agent-fill-dark" x="81" y="100" width="20" height="6" rx="1" />
+</g>
+{{- end }}
+
+{{- define "agentPencil" }}
+<g class="agent-pencil">
+  <g transform="rotate(35)">
+    <polygon class="agent-solid" points="0,0 3,-8 -3,-8" />
+    <rect class="agent-stroke agent-thin agent-fill" x="-3" y="-30" width="6" height="22" />
+    <rect class="agent-eraser" x="-3" y="-35" width="6" height="5" rx="1" />
+  </g>
+</g>
+{{- end }}
+
+{{- define "agentSceneCoffee" }}
+<path class="agent-steam agent-steam-1" d="M132 26 q-3 -4 0 -8 q3 -4 0 -8" />
+<path class="agent-steam agent-steam-2" d="M140 22 q-3 -4 0 -8 q3 -4 0 -8" />
+<path class="agent-steam agent-steam-3" d="M148 26 q-3 -4 0 -8 q3 -4 0 -8" />
+<circle class="agent-stroke agent-fill-dark" cx="140" cy="36" r="4.5" />
+<path class="agent-stroke agent-fill" d="M126 52 L130 41 L150 41 L154 52 Z" />
+<path class="agent-stroke agent-fill" d="M122 52 L158 52 L162 90 Q162 94 158 94 L122 94 Q118 94 118 90 Z" />
+<path class="agent-muted" d="M120.6 72 H159.4 L161.6 90 Q161.6 93.5 158 93.5 L122 93.5 Q118.4 93.5 118.4 90 Z" />
+<circle class="agent-bubble agent-bubble-1" cx="132" cy="76" r="1.6" />
+<circle class="agent-bubble agent-bubble-2" cx="141" cy="78" r="1.3" />
+<circle class="agent-bubble agent-bubble-3" cx="149" cy="76" r="1.6" />
+<path class="agent-stroke" d="M121 57 L111 50 L113 46" />
+<path class="agent-stroke" d="M159 58 Q172 60 170 74 Q168 84 160 84" />
+<path class="agent-stroke agent-thin" d="M121 72 H159" />
+<line class="agent-stroke" x1="112" y1="100" x2="168" y2="100" />
+{{- end }}
+
+{{- define "agentSceneBrowser" }}
+<defs>
+  <clipPath id="{{ . }}">
+    <rect x="104" y="40" width="80" height="52" />
+  </clipPath>
+</defs>
+<rect class="agent-stroke agent-fill" x="100" y="24" width="88" height="72" rx="6" />
+<line class="agent-stroke" x1="100" y1="36" x2="188" y2="36" />
+<circle class="agent-solid" cx="107" cy="30" r="1.8" />
+<circle class="agent-solid" cx="113" cy="30" r="1.8" />
+<circle class="agent-solid" cx="119" cy="30" r="1.8" />
+<g clip-path="url(#{{ . }})">
+  <g class="agent-browser-scroll">
+    <rect class="agent-muted" x="108" y="46" width="56" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="56" width="72" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="66" width="40" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="76" width="64" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="86" width="48" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="96" width="56" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="106" width="72" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="116" width="40" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="126" width="64" height="4" rx="2" />
+    <rect class="agent-muted" x="108" y="136" width="48" height="4" rx="2" />
+  </g>
+</g>
+{{- end }}
+
+{{- define "agentSceneBook" }}
+<path class="agent-stroke agent-fill" d="M144 44 C130 38 112 38 102 42 L102 90 C112 86 130 86 144 92 Z" />
+<path class="agent-stroke agent-fill" d="M144 44 C158 38 176 38 186 42 L186 90 C176 86 158 86 144 92 Z" />
+<line class="agent-text" x1="110" y1="54" x2="136" y2="54" />
+<line class="agent-text" x1="110" y1="62" x2="136" y2="62" />
+<line class="agent-text" x1="110" y1="70" x2="130" y2="70" />
+<line class="agent-text" x1="152" y1="54" x2="178" y2="54" />
+<line class="agent-text" x1="152" y1="62" x2="178" y2="62" />
+<line class="agent-text" x1="152" y1="70" x2="172" y2="70" />
+<path class="agent-stroke agent-fill agent-book-page" d="M144 44 C158 38 176 38 186 42 L186 90 C176 86 158 86 144 92 Z" />
+{{- end }}
+
+{{- define "agentSceneWrite" }}
+<rect class="agent-stroke agent-fill" x="106" y="26" width="64" height="70" rx="4" />
+<path class="agent-ink agent-draw-1" d="M114 42 H160" pathLength="1" />
+<path class="agent-ink agent-draw-2" d="M114 54 H160" pathLength="1" />
+<path class="agent-ink agent-draw-3" d="M114 66 H160" pathLength="1" />
+<path class="agent-ink agent-draw-4" d="M114 78 H146" pathLength="1" />
+{{ template "agentPencil" }}
+{{- end }}
+
+{{- define "agentSceneStrike" }}
+<rect class="agent-stroke agent-fill" x="106" y="26" width="64" height="70" rx="4" />
+<line class="agent-text" x1="114" y1="42" x2="160" y2="42" />
+<line class="agent-text" x1="114" y1="54" x2="160" y2="54" />
+<line class="agent-text" x1="114" y1="66" x2="160" y2="66" />
+<line class="agent-text" x1="114" y1="78" x2="146" y2="78" />
+<path class="agent-strike agent-draw-1" d="M112 42 H162" pathLength="1" />
+<path class="agent-strike agent-draw-2" d="M112 54 H162" pathLength="1" />
+<path class="agent-strike agent-draw-3" d="M112 66 H162" pathLength="1" />
+<path class="agent-strike agent-draw-4" d="M112 78 H148" pathLength="1" />
+{{ template "agentPencil" }}
+{{- end }}
+
+{{- define "agentSceneThink" }}
+<circle class="agent-stroke agent-fill" cx="80" cy="24" r="3" />
+<circle class="agent-stroke agent-fill" cx="92" cy="32" r="5" />
+<ellipse class="agent-stroke agent-fill" cx="146" cy="52" rx="40" ry="26" />
+<circle class="agent-think-dot agent-think-dot-1" cx="132" cy="52" r="4" />
+<circle class="agent-think-dot agent-think-dot-2" cx="146" cy="52" r="4" />
+<circle class="agent-think-dot agent-think-dot-3" cx="160" cy="52" r="4" />
+{{- end }}
+
+{{- define "agentSceneBulb" }}
+<line class="agent-ray agent-ray-1" x1="120" y1="50" x2="112" y2="50" />
+<line class="agent-ray agent-ray-2" x1="127.3" y1="32.3" x2="121.7" y2="26.7" />
+<line class="agent-ray agent-ray-3" x1="145" y1="25" x2="145" y2="17" />
+<line class="agent-ray agent-ray-4" x1="162.7" y1="32.3" x2="168.3" y2="26.7" />
+<line class="agent-ray agent-ray-5" x1="170" y1="50" x2="178" y2="50" />
+<path class="agent-stroke agent-bulb-glass" d="M137 66 Q127 59 127 50 A18 18 0 1 1 163 50 Q163 59 153 66 Z" />
+<path class="agent-stroke agent-thin" d="M139 62 L141 50 L145 56 L149 50 L151 62" />
+<rect class="agent-stroke agent-fill" x="137" y="67" width="16" height="5" rx="1" />
+<rect class="agent-stroke agent-fill" x="138" y="73" width="14" height="5" rx="1" />
+<path class="agent-stroke agent-fill" d="M141 79 Q145 84 149 79 Z" />
+{{- end }}

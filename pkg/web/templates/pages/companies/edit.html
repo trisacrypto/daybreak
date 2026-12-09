@@ -1,6 +1,10 @@
 {{ template "page.html" . }}
 {{- define "title" }}Edit Company | Daybreak{{ end }}
 
+{{- define "appstyle" }}
+<link rel="stylesheet" href="/static/css/agent-loader.css" />
+{{- end }}
+
 {{- define "modals" }}
   {{ with .Company }}
   <div id="confirmDeleteModal" class="modal" tabindex="-1">
@@ -30,11 +34,7 @@
         </div>
         <div class="modal-body">
           <div id="leiLookupResults" hx-trigger="lei-lookup" hx-swap="innerHTML">
-            <div class="d-flex justify-content-center my-5">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </div>
+            {{ template "agentLoader" }}
           </div>
         </div>
         <div class="modal-footer">
@@ -55,7 +55,7 @@
     {{ template "companiesHeader" . }}
 
     <!-- Tabs -->
-    {{ template "companiesTabs" dict "Page" $.Page "ID" .ID }}
+    {{ template "companiesTabs" dict "Page" $.Page "ID" .ID "Endeavor" $.Endeavor }}
   </div>
 </div>
 

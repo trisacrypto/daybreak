@@ -176,6 +176,7 @@ func (r *Render) FuncMap() template.FuncMap {
 			"isNil":        isNil,
 			"join":         join,
 			"lowercase":    lowercase,
+			"markdown":     markdown,
 			"nextyear":     nextyear,
 			"moment":       humanize.Time,
 			"prettifyJSON": prettifyJSON,

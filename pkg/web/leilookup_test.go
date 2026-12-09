@@ -88,8 +88,7 @@ func TestLEILookupPartial(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			data := scene.New(nil).WithAPIData(company)
-			data[scene.LEILookup] = tc.result
+			data := scene.New(nil).WithAPIData(company).WithAgentData(tc.result)
 
 			w := httptest.NewRecorder()
 			err := render.Instance("partials/companies/leiLookup.html", data).Render(w)

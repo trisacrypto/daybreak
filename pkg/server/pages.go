@@ -73,6 +73,9 @@ func (s *Server) CompanyEditPage(ctx context.Context, c *gin.Context) *errors.HT
 	return s.CompanyTemplate(ctx, c, "companies:edit", "pages/companies/edit.html")
 }
 
+func (s *Server) CompanyResolvePage(ctx context.Context, c *gin.Context) *errors.HTTP {
+	return s.CompanyTemplate(ctx, c, "companies:resolve", "pages/companies/resolve.html")
+}
 func (s *Server) CompanyTemplate(ctx context.Context, c *gin.Context, page, template string) *errors.HTTP {
 	var (
 		err       error

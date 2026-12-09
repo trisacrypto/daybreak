@@ -1,0 +1,39 @@
+{{ template "page.html" . }}
+{{- define "title" }}Resolve Company | Daybreak{{ end }}
+
+{{- define "appstyle" }}
+<link rel="stylesheet" href="/static/css/agent-loader.css" />
+{{- end }}
+
+{{- define "page-content" }}
+{{- with .Company }}
+<div class="header mt-md-5">
+  <div class="header-body">
+    <!-- Header -->
+    {{ template "companiesHeader" . }}
+
+    <!-- Tabs -->
+    {{ template "companiesTabs" dict "Page" $.Page "ID" .ID "Endeavor" $.Endeavor }}
+  </div>
+</div>
+
+<!-- Resolve Company -->
+<div class="row">
+  <div class="col-12">
+    <section id="resolveCompany"
+      hx-get="/v1/companies/{{ .ID }}/resolve"
+      hx-trigger="load, resolve-retry"
+      hx-target="this"
+      hx-swap="innerHTML"
+    >
+      {{ template "agentLoader" . }}
+    </section>
+  </div>
+</div>
+{{- end }}
+{{- end }}
+
+{{- define "appcode" }}
+<script type="module" src="/static/js/modules/components.js"></script>
+<script type="module" src="/static/js/companies/resolve.js"></script>
+{{- end }}
